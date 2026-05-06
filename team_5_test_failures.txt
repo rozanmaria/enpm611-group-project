@@ -1,0 +1,81 @@
+..............FFF............................E.............EE................................................................................................
+======================================================================
+ERROR: test_run_empty_issues_crashes (test_example_analysis.TestExampleAnalysisRun.test_run_empty_issues_crashes)
+BUG: ExampleAnalysis.run() raises KeyError when issues is empty.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nimal/Documents/enpm611-testing/test_example_analysis.py", line 180, in test_run_empty_issues_crashes
+    analysis.run()
+  File "/home/nimal/Documents/enpm611-testing/example_analysis.py", line 53, in run
+    df_hist = df.groupby(df["creator"]).value_counts().nlargest(top_n).plot(kind="bar", figsize=(14,8), title=f"Top {top_n} issue creators")
+KeyError: 'creator'
+
+Bug explanation:
+  When `issues` is an empty list, `pd.DataFrame.from_records([])` creates a
+  DataFrame with no columns. Accessing df["creator"] then raises KeyError.
+  The fix: add `if not issues: return` before the DataFrame section.
+
+======================================================================
+ERROR: test_run_with_all_none_created_dates_crashes (test_issue_trend_analysis.TestIssueTrendAnalysisRun.test_run_with_all_none_created_dates_crashes)
+BUG: Same crash when all issues have None created_date — they are all
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nimal/Documents/enpm611-testing/test_issue_trend_analysis.py", line 184, in test_run_with_all_none_created_dates_crashes
+    analysis.run()
+  File "/home/nimal/Documents/enpm611-testing/issue_trend_analysis.py", line 42, in run
+    peak_year = years[opened.index(max(opened))]
+ValueError: max() iterable argument is empty
+
+======================================================================
+ERROR: test_run_with_no_issues_crashes (test_issue_trend_analysis.TestIssueTrendAnalysisRun.test_run_with_no_issues_crashes)
+BUG: IssueTrendAnalysis.run() raises ValueError when there are no issues
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nimal/Documents/enpm611-testing/test_issue_trend_analysis.py", line 172, in test_run_with_no_issues_crashes
+    analysis.run()
+  File "/home/nimal/Documents/enpm611-testing/issue_trend_analysis.py", line 42, in run
+    peak_year = years[opened.index(max(opened))]
+ValueError: max() iterable argument is empty
+
+Bug explanation:
+  IssueTrendAnalysis.run() calls max(opened) on line 42, but `opened` is an
+  empty list when no issues have a valid created_date. The fix: guard with
+  `if not years: return` before the KEY FINDINGS section.
+
+======================================================================
+FAIL: test_default_empty_string_bug (test_config.TestGetParameter.test_default_empty_string_bug)
+BUG: get_parameter with default='' returns None instead of ''.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nimal/Documents/enpm611-testing/test_config.py", line 132, in test_default_empty_string_bug
+    self.assertEqual(result, '')  # FAILS — actual result is None
+AssertionError: None != ''
+
+======================================================================
+FAIL: test_default_false_bug (test_config.TestGetParameter.test_default_false_bug)
+BUG: get_parameter with default=False returns None instead of False.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nimal/Documents/enpm611-testing/test_config.py", line 126, in test_default_false_bug
+    self.assertIs(result, False)  # FAILS — actual result is None
+AssertionError: None is not False
+
+======================================================================
+FAIL: test_default_zero_bug (test_config.TestGetParameter.test_default_zero_bug)
+BUG: get_parameter with default=0 returns None instead of 0.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/nimal/Documents/enpm611-testing/test_config.py", line 120, in test_default_zero_bug
+    self.assertEqual(result, 0)   # FAILS — actual result is None
+AssertionError: None != 0
+
+Bug explanation:
+  config.get_parameter() uses `if default:` on line 64 to check whether a
+  caller-supplied default should be returned. This condition evaluates as
+  False for any falsy value (0, False, '', [], None), so passing default=0
+  or default=False silently returns None instead of the intended default.
+  The fix: change `if default:` to `if default is not None:`.
+
+----------------------------------------------------------------------
+Ran 157 tests in 0.928s
+FAILED (failures=3, errors=3)
